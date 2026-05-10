@@ -11,3 +11,540 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// Gender of the user
+enum Gender {
+  MALE
+  FEMALE
+}
+
+/// Role used for authorization
+enum UserRole {
+  USER
+  ADMIN
+}
+
+/// Represents a participant or admin in the system.
+/// This is the core identity model for authentication and profile data.
+model User {
+  /// Primary identifier
+  id String @id @default(cuid())
+
+  /// National ID used as the unique identity of the participant
+  nationalCode String @unique
+
+  /// Basic identity information
+  firstName String
+  lastName  String
+  birthDate DateTime
+  gender    Gender
+
+  /// Mobile number used mainly for OTP login
+  /// Not unique because a guardian may register multiple children
+  mobile String
+
+  /// Password hash if the user uses password login (OTP users may not have this)
+  passwordHash String?
+
+  /// Optional email address
+  email String? @unique
+
+  /// Profile image reference
+
+  avatarId String?
+  avatar   Media?  @relation("UserAvatar", fields: [avatarId], references: [id])
+
+  /// All files uploaded by this user
+  uploadedMedia Media[] @relation("MediaUploader")
+
+  /// Where the user heard about the festival/platform
+  referralSourceId String?
+  referralSource   ReferralSource? @relation(fields: [referralSourceId], references: [id])
+
+  /// Whether the account is active
+  isActive Boolean @default(true)
+
+  /// User role for authorization
+  role UserRole @default(USER)
+
+  /// Relations
+  addresses     Address[]
+  educations    Education[]
+  registrations Registration[]
+
+  /// Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([mobile])
+}
+
+/// Educational levels supported in the system
+enum EducationLevel {
+  /// Elementary school (grades 1–6)
+  PRIMARY
+  /// Middle school first stage (grades 7–9)
+  MIDDLE_SCHOOL_1
+  /// Middle school second stage / high school (grades 10–12)
+  MIDDLE_SCHOOL_2
+  /// Technical / vocational school
+  TECHNICAL_SCHOOL
+  ///DIPLOMA
+  DIPLOMA
+  /// Associate degree
+  ASSOCIATE
+  /// Bachelor's degree
+  BACHELOR
+  /// Master's degree
+  MASTER
+  /// Doctorate / PhD
+  PHD
+  OTHER
+}
+
+/// Stores educational information for a user.
+/// A user may have multiple records (history), but typically one is marked as current.
+model Education {
+  id String @id @default(cuid())
+
+  /// Owner of this education record
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Latest/current education level
+  level EducationLevel
+
+  /// School grade (usually 1–12) for students
+  grade Int?
+
+  /// Field of study (e.g., Mathematics, Computer Engineering)
+  fieldOfStudy String?
+
+  /// Name of school, university, or institution
+  institutionName String?
+
+  /// Whether currently studying
+  isStudying Boolean @default(true)
+
+  /// Academic year (e.g., 1405)
+  academicYear Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([academicYear])
+}
+
+/// Stores address information for a user.
+/// A user may have multiple addresses (home, dormitory, etc.)
+model Address {
+  id String @id @default(cuid())
+
+  /// Owner of the address
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Province or state
+  province String
+
+  /// City name
+  city String
+
+  /// Full address text
+  addressLine String
+
+  /// Postal code (optional)
+  postalCode String?
+
+  /// Landline phone number for this address
+  homePhone String?
+
+  /// Indicates whether this is the user's primary address
+  isPrimary Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// Represents the source through which a user discovered the platform.
+/// Examples: Instagram, Friend, School, Advertisement
+model ReferralSource {
+  id String @id @default(cuid())
+
+  /// Display title of the referral source
+  title String
+
+  /// Users who selected this source
+  users User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Stores uploaded files such as profile images,
+/// resumes, portfolio items, or audio/video samples.
+model Media {
+  id String @id @default(cuid())
+
+  /// Public URL or storage path of the file
+  url String
+
+  /// Original file name
+  fileName String
+
+  /// MIME type (image/png, audio/mp3, etc.)
+  mimeType String
+
+  /// File size in bytes
+  size Int
+
+  /// User who uploaded the file
+  uploaderId String?
+  uploader   User?   @relation("MediaUploader", fields: [uploaderId], references: [id])
+
+  avatarOfUsers       User[]         @relation("UserAvatar")
+  festivalPosters     Festival[]     @relation("FestivalPoster")
+  registrationResumes Registration[] @relation("RegistrationResume")
+
+  createdAt              DateTime               @default(now())
+  // registrationCategories RegistrationCategory[]
+  registrationCategories RegistrationCategory[] @relation("CategoryResume")
+
+  @@index([uploaderId])
+}
+
+/// Lifecycle status of a festival
+enum FestivalStatus {
+  DRAFT
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  FINISHED
+  ARCHIVED
+}
+
+/// Represents a festival event where users can register
+/// and participate in different competition categories.
+model Festival {
+  id String @id @default(cuid())
+
+  /// Title of the festival
+  title       String
+  /// Optional detailed description
+  description String?
+  /// Base registration price (before category adjustments)
+  basePrice   Int?
+
+  /// Festival event start date & end date
+  startDate DateTime
+  endDate   DateTime
+
+  /// Registration opening date & closing date
+  registrationStart DateTime
+  registrationEnd   DateTime
+
+  /// Current lifecycle status
+  status FestivalStatus @default(DRAFT)
+
+  /// Festival poster image
+  posterMediaId String?
+  posterMedia   Media?  @relation("FestivalPoster", fields: [posterMediaId], references: [id])
+
+  /// Maximum number of registrations for the whole festival
+  capacity Int?
+
+  /// Whether the festival itself requires resume submission
+  /// Used when festival does NOT have categories
+  requiresResume Boolean @default(false)
+
+  /// Whether the festival requires interview approval
+  /// Used when festival does NOT have categories
+  requiresInterview Boolean @default(false)
+
+  // Whether festival requires the applicant to accept special terms
+  requiresAcceptanceOfTerms Boolean @default(false)
+
+  // Full text of the festival’s terms (optional but recommended)
+  termsText String?
+
+  // URL to PDF terms if stored externally (optional)
+  termsUrl String?
+
+  /// installment settings
+  allowInstallments Boolean @default(false)
+
+  /// maximum number of installments allowed
+  maxInstallments Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Relations
+  registrations Registration[]
+  categories    FestivalCategory[]
+  coupons       Coupon[]
+
+  @@index([status])
+}
+
+/// Represents a competition category within a festival.
+/// Categories may require resume submission or interview approval
+/// before the registration can proceed.
+model FestivalCategory {
+  id String @id @default(cuid())
+
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  /// Name of the category (e.g. Hafez Recitation, Voice Acting)
+  title String
+
+  description String?
+
+  /// Additional price for this category
+  price Int?
+
+  /// Whether submitting a resume is required before approval
+  requiresResume Boolean @default(false)
+
+  /// Whether an interview is required before approval
+  requiresInterview Boolean @default(false)
+
+  /// Maximum number of accepted registrations in this category
+  capacity Int?
+
+  order Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  registrations RegistrationCategory[]
+
+  @@index([festivalId])
+}
+
+// Registration Status Enum
+enum RegistrationStatus {
+  PENDING // در انتظار بررسی اولیه یا پرداخت
+  UNDER_REVIEW // در حال داوری یا بررسی مدارک
+  APPROVED // تایید شده
+  REJECTED // رد شده
+  WAITLIST // لیست انتظار
+  COMPLETED // نهایی شده (پرداخت شده و تایید شده)
+  CANCELLED // لغو شده توسط کاربر یا سیستم
+}
+
+enum PaymentPlanType {
+  FULL
+  INSTALLMENT
+}
+
+// Registration
+// Stores user registration for a festival including final payable amounts
+model Registration {
+  id String @id @default(cuid())
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  festivalId String
+  festival   Festival @relation(fields: [festivalId], references: [id])
+
+  // Registration status
+  status RegistrationStatus @default(PENDING)
+
+  /// Financial snapshot
+  // Price snapshot
+  subtotalAmount Int // Total before discount (festival base + category prices)
+  discountAmount Int @default(0) // Total discount applied
+  finalAmount    Int // Amount user must pay (after discount)
+
+  /// payment plan
+  paymentPlanType PaymentPlanType @default(FULL)
+
+  /// number of installments user selected
+  installmentCount Int @default(1)
+
+  /// snapshot of paid money
+  paidAmount Int @default(0)
+
+  // Educational Snapshot
+  // Saved at time of registration (immutable)
+  educationLevel        EducationLevel
+  educationGrade        Int?
+  educationFieldOfStudy String?
+  educationAcademicYear Int
+  educationIsStudying   Boolean
+
+  // Timestamp when user accepted the festival terms
+  termsAcceptedAt DateTime?
+
+  // Resume / Interview (if required)
+  resumeMediaId String?
+  resumeMedia   Media?  @relation("RegistrationResume", fields: [resumeMediaId], references: [id])
+
+  interviewScheduledAt DateTime?
+  interviewResult      String?
+
+  // Coupon (optional)
+  couponId String?
+  coupon   Coupon? @relation(fields: [couponId], references: [id])
+
+  // Relations
+  categories RegistrationCategory[]
+  payments   Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, festivalId])
+  @@index([userId])
+  @@index([festivalId])
+  @@index([status])
+}
+
+enum RegistrationCategoryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// RegistrationCategory
+// Allows a single registration to include multiple festival categories
+model RegistrationCategory {
+  id String @id @default(cuid())
+
+  // Relations
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   FestivalCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  /// Approval status for this category
+  status RegistrationCategoryStatus @default(PENDING)
+
+  // Optional: resume file per category (if each category requires one)
+  // resumeMediaId String?
+  // resumeMedia   Media?  @relation(fields: [resumeMediaId], references: [id])
+  resumeMediaId String?
+  resumeMedia   Media?  @relation("CategoryResume", fields: [resumeMediaId], references: [id])
+
+  /// Interview info if required
+  interviewScheduledAt DateTime?
+  interviewResult      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Prevent selecting the same category twice in one registration
+  @@unique([registrationId, categoryId])
+  @@index([registrationId])
+  @@index([categoryId])
+}
+
+// Coupon Type Enum
+enum CouponType {
+  PERCENTAGE // Percentage discount (e.g., 20%)
+  FIXED_AMOUNT // Fixed discount amount (e.g., 50000)
+}
+
+// Coupon (Discount Codes)
+// Supports percentage & fixed discount amounts
+model Coupon {
+  id String @id @default(cuid())
+
+  code        String  @unique // Coupon code (e.g., SPRING2026)
+  description String?
+
+  type  CouponType @default(PERCENTAGE)
+  /// Discount value
+  /// percentage → percent
+  /// fixed → currency amount
+  value Int // Percentage or fixed amount depending on type
+
+  maxDiscountAmount Int? // Optional cap for percentage coupons
+  minPurchaseAmount Int? // Minimum amount needed to apply coupon
+
+  /// Start date of coupon validity & Expiration date 
+  startDate DateTime?
+  endDate   DateTime?
+
+  usageLimit Int? // Max allowed uses (e.g., first 100 users)
+  usedCount  Int  @default(0)
+
+  isActive Boolean @default(true)
+
+  /// If null → global coupon (works for all festivals)
+  festivalId String?
+  festival   Festival? @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+
+  /// Registrations that used this coupon
+  registrations Registration[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // @@index([code])
+  @@index([festivalId])
+}
+
+// Payment Status Enum
+enum PaymentStatus {
+  PENDING // Payment initiated
+  COMPLETED // Successful transaction
+  FAILED // Failed attempt
+  REFUNDED // Fully or partially refunded
+}
+
+enum PaymentGateway {
+  ZARINPAL
+  MANUAL
+}
+
+// Payment (Transaction Records)
+// Stores every payment attempt related to a registration
+model Payment {
+  id             String       @id @default(cuid())
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  amount            Int
+  status            PaymentStatus  @default(PENDING)
+  gateway           PaymentGateway @default(MANUAL)
+  /// Zarinpal authority code
+  authority         String?        @unique
+  /// Bank reference id after successful verify
+  refId             String?        @unique
+  /// Optional internal transaction id
+  transactionId     String?
+  /// installment order
+  installmentNumber Int
+  paidAt            DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([registrationId, installmentNumber])
+  @@index([registrationId])
+  @@index([status])
+}
+
+model Otp {
+  id        String   @id @default(cuid())
+  mobile    String
+  /// hashed otp code
+  codeHash  String
+  /// expiration time
+  expiresAt DateTime
+  /// how many attempts used
+  attempts  Int      @default(0)
+  /// whether OTP already used
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([mobile, createdAt])
+  @@index([expiresAt])
+}
