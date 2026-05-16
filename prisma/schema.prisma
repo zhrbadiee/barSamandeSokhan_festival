@@ -237,6 +237,11 @@ model Festival {
   /// Base registration price (before category adjustments)
   basePrice   Int?
 
+  // SEO Fields
+  slug             String   @unique
+  seoTitle         String?  // optional
+  seoDescription   String?  // optional
+
   /// Festival event start date & end date
   startDate DateTime
   endDate   DateTime
@@ -272,6 +277,11 @@ model Festival {
   // URL to PDF terms if stored externally (optional)
   termsUrl String?
 
+
+  // File upload settings 
+  requiresSubmission Boolean    @default(false)
+  submissionTypes    String[]   @default([]) // ["image", "video", "pdf", "link", "zip"]
+
   /// installment settings
   allowInstallments Boolean @default(false)
 
@@ -285,6 +295,7 @@ model Festival {
   registrations Registration[]
   categories    FestivalCategory[]
   coupons       Coupon[]
+  submissions       Submission[]
 
   @@index([status])
 }
@@ -303,7 +314,7 @@ model FestivalCategory {
 
   description String?
 
-  /// Additional price for this category
+  /// Additional price in Rials for this category
   price Int?
 
   /// Whether submitting a resume is required before approval
@@ -315,15 +326,42 @@ model FestivalCategory {
   /// Maximum number of accepted registrations in this category
   capacity Int?
 
+  // ارسال اثر (سفارشی برای هر زیردسته)
+  requiresSubmission Boolean    @default(false)
+  submissionTypes    String[]   @default([])
+
   order Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   registrations RegistrationCategory[]
+  submissions      Submission[]
 
   @@index([festivalId])
 }
+
+model Submission {
+  id               String   @id @default(cuid())
+
+  festivalId       String
+  categoryId       String?
+  userId           String
+
+  // روش نگهداری اثر
+  submissionUrl      String?   // لینک خارجی (آپارات، یوتیوب، دراپ‌باکس...)
+  uploadedFileUrl    String?   // اگر به S3 یا Cloudflare R2 آپلود کردی
+
+  // Metadata
+  submissionType     String     // "image" | "video" | "pdf" | "zip" | "link"
+  createdAt          DateTime @default(now())
+
+  // Relations
+  festival          Festival  @relation(fields: [festivalId], references: [id])
+  category FestivalCategory? @relation(fields: [categoryId], references: [id])
+
+}
+
 
 // Registration Status Enum
 enum RegistrationStatus {

@@ -1,0 +1,2 @@
+export const MAX_SEO_DESCRIPTION_LENGTH=300;
+export const MAX_SEO_TITLE_LENGTH=160;
