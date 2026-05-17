@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import StepLayout from "@/app/register/[festivalId]/components/StepLayout";
-import StepperMobile from "@/app/register/[festivalId]/components/stepper/StepperMobile";
-import StepperDesktop from "@/app/register/[festivalId]/components/stepper/StepperDesktop";
-import RulesStep from "./components/steps/RulesStep";
-import VerifyStep from "./components/steps/VerifyStep";
-import ProfileStep, { ProfileData } from "./components/steps/ProfileStep";
-import AddressStep, { AddressData } from "./components/steps/AddressStep";
+import StepperMobile from "@/components/register/festival/stepper/StepperMobile";
+import StepperDesktop from "@/components/register/festival/stepper/StepperDesktop";
+import RulesStep from "../../../components/register/festival/steps/RulesStep";
+import VerifyStep from "../../../components/register/festival/steps/VerifyStep";
+import ProfileStep, { ProfileData } from "../../../components/register/festival/steps/ProfileStep";
+import AddressStep, { AddressData } from "../../../components/register/festival/steps/AddressStep";
 
 const steps = [
   { id: 1, number: "۱", title: "قوانین" },

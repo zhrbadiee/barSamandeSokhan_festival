@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { ChevronLeft, Save } from "lucide-react";
 
-/*
-  Page header for create festival page
-  Includes:
-  - back button
-  - title + subtitle
-  - desktop submit button
-*/
+interface Props {
+  title: string;
+  subtitle?: string;
+  submitLabel: string;
+}
 
-export default function CreateFestivalHeader() {
+export default function FestivalFormHeader({
+  title,
+  subtitle,
+  submitLabel,
+}: Props) {
   return (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
@@ -23,13 +25,11 @@ export default function CreateFestivalHeader() {
         </Link>
 
         <div>
-          <h1 className="text-xl font-bold">
-            ایجاد جشنواره
-          </h1>
+          <h1 className="text-xl font-bold">{title}</h1>
 
-          <p className="text-xs text-gray-500">
-            ایجاد دوره جدید جشنواره
-          </p>
+          {subtitle && (
+            <p className="text-xs text-gray-500">{subtitle}</p>
+          )}
         </div>
       </div>
 
@@ -38,8 +38,7 @@ export default function CreateFestivalHeader() {
         className="hidden items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 md:flex"
       >
         <Save size={16} />
-
-        <span>انتشار جشنواره</span>
+        <span>{submitLabel}</span>
       </button>
     </div>
   );

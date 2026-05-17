@@ -201,6 +201,9 @@ model Media {
   /// File size in bytes
   size Int
 
+  /// Alt text (mainly used for images)
+  alt String?
+
   /// User who uploaded the file
   uploaderId String?
   uploader   User?   @relation("MediaUploader", fields: [uploaderId], references: [id])
@@ -219,10 +222,7 @@ model Media {
 /// Lifecycle status of a festival
 enum FestivalStatus {
   DRAFT
-  REGISTRATION_OPEN
-  REGISTRATION_CLOSED
-  FINISHED
-  ARCHIVED
+  ACTIVE
 }
 
 /// Represents a festival event where users can register
@@ -238,9 +238,9 @@ model Festival {
   basePrice   Int?
 
   // SEO Fields
-  slug             String   @unique
-  seoTitle         String?  // optional
-  seoDescription   String?  // optional
+  slug           String  @unique
+  seoTitle       String? // optional
+  seoDescription String? // optional
 
   /// Festival event start date & end date
   startDate DateTime
@@ -252,6 +252,8 @@ model Festival {
 
   /// Current lifecycle status
   status FestivalStatus @default(DRAFT)
+
+  isArchived Boolean @default(false)
 
   /// Festival poster image
   posterMediaId String?
@@ -277,10 +279,9 @@ model Festival {
   // URL to PDF terms if stored externally (optional)
   termsUrl String?
 
-
   // File upload settings 
-  requiresSubmission Boolean    @default(false)
-  submissionTypes    String[]   @default([]) // ["image", "video", "pdf", "link", "zip"]
+  requiresSubmission Boolean  @default(false)
+  submissionTypes    String[] @default([]) // ["image", "video", "pdf", "link", "zip"]
 
   /// installment settings
   allowInstallments Boolean @default(false)
@@ -295,7 +296,7 @@ model Festival {
   registrations Registration[]
   categories    FestivalCategory[]
   coupons       Coupon[]
-  submissions       Submission[]
+  submissions   Submission[]
 
   @@index([status])
 }
@@ -327,8 +328,8 @@ model FestivalCategory {
   capacity Int?
 
   // ارسال اثر (سفارشی برای هر زیردسته)
-  requiresSubmission Boolean    @default(false)
-  submissionTypes    String[]   @default([])
+  requiresSubmission Boolean  @default(false)
+  submissionTypes    String[] @default([])
 
   order Int?
 
@@ -336,32 +337,30 @@ model FestivalCategory {
   updatedAt DateTime @updatedAt
 
   registrations RegistrationCategory[]
-  submissions      Submission[]
+  submissions   Submission[]
 
   @@index([festivalId])
 }
 
 model Submission {
-  id               String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  festivalId       String
-  categoryId       String?
-  userId           String
+  festivalId String
+  categoryId String?
+  userId     String
 
   // روش نگهداری اثر
-  submissionUrl      String?   // لینک خارجی (آپارات، یوتیوب، دراپ‌باکس...)
-  uploadedFileUrl    String?   // اگر به S3 یا Cloudflare R2 آپلود کردی
+  submissionUrl   String? // لینک خارجی (آپارات، یوتیوب، دراپ‌باکس...)
+  uploadedFileUrl String? // اگر به S3 یا Cloudflare R2 آپلود کردی
 
   // Metadata
-  submissionType     String     // "image" | "video" | "pdf" | "zip" | "link"
-  createdAt          DateTime @default(now())
+  submissionType String // "image" | "video" | "pdf" | "zip" | "link"
+  createdAt      DateTime @default(now())
 
   // Relations
-  festival          Festival  @relation(fields: [festivalId], references: [id])
+  festival Festival          @relation(fields: [festivalId], references: [id])
   category FestivalCategory? @relation(fields: [categoryId], references: [id])
-
 }
-
 
 // Registration Status Enum
 enum RegistrationStatus {

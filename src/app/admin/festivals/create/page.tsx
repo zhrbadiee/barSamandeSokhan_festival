@@ -1,9 +1,10 @@
-import { FestivalForm } from "@/components/admin/festivals/create/festival-form";
-
+import { CreateFestivalForm}  from "@/components/admin/festivals/create/CreateFestivalForm"
 export default function Page() {
   return (
     <div>
-      <FestivalForm />
+      <CreateFestivalForm />
     </div>
   );
 }
+
+

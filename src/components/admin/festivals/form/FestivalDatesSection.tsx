@@ -107,9 +107,6 @@
 //   );
 // }
 
-
-
-
 ///////////////
 // FestivalDatesSection.tsx
 // "use client";
@@ -252,16 +249,12 @@
 //   );
 // }
 
-
-
-
 /////newwwww
 // "use client";
 // import { Calendar } from "lucide-react";
 // import { useFormContext } from "react-hook-form";
 // import { DateField } from "@/components/ui/form/date-field";
 // import { FestivalInput } from "@/schemas/festival/festival.schema";
-
 
 // export function FestivalDatesSection() {
 //   const {
@@ -315,16 +308,19 @@
 
 // }
 
+// 
 
-// (((())))
+
+
+
+////////دثصص
 "use client";
-import { useEffect } from "react";
+
 import { Calendar } from "lucide-react";
 import { useFormContext } from "react-hook-form";
-import DateObject from "react-date-object";
+
 import { DateField } from "@/components/ui/form/date-field";
 import { TimeField } from "@/components/ui/form/time-field";
-import persian from "react-date-object/calendars/persian";
 
 import { FestivalInput } from "@/schemas/festival/festival.schema";
 
@@ -333,169 +329,17 @@ export function FestivalDatesSection() {
     formState: { errors },
   } = useFormContext<FestivalInput>();
 
-
-//   const {
-//   watch,
-//   setError,
-//   clearErrors,
-// } = useFormContext();
-// const registrationEndDate = watch("registrationEndDate");
-// const registrationEndTime = watch("registrationEndTime");
-
-// const festivalStartDate = watch("festivalStartDate");
-// const festivalStartTime = watch("festivalStartTime");
-
-// useEffect(() => {
-//   if (
-//     !registrationEndDate ||
-//     !registrationEndTime ||
-//     !festivalStartDate ||
-//     !festivalStartTime
-//   ) {
-//     return;
-//   }
-
-//   // مقایسه رشته‌ای
-//   const registrationEnd =
-//     `${registrationEndDate} ${registrationEndTime}`;
-
-//   const festivalStart =
-//     `${festivalStartDate} ${festivalStartTime}`;
-
-//   if (festivalStart < registrationEnd) {
-//     setError("festivalStartDate", {
-//       type: "manual",
-//       message:
-//         "تاریخ شروع جشنواره باید بعد از پایان ثبت‌نام باشد",
-//     });
-//   } else {
-//     clearErrors("festivalStartDate");
-//   }
-// }, [
-//   registrationEndDate,
-//   registrationEndTime,
-//   festivalStartDate,
-//   festivalStartTime,
-//   setError,
-//   clearErrors,
-// ]);
-
-
- const {
-    watch,
-    setError,
-    clearErrors,
-  } = useFormContext();
-
-  const registrationStartDate = watch(
-    "registrationStartDate"
-  );
-
-  const registrationEndDate = watch(
-    "registrationEndDate"
-  );
-
-  const festivalStartDate = watch(
-    "festivalStartDate"
-  );
-
-  const festivalEndDate = watch(
-    "festivalEndDate"
-  );
-
-  const festivalStartTime = watch(
-    "festivalStartTime"
-  );
-
-  const festivalEndTime = watch(
-    "festivalEndTime"
-  );
-
-useEffect(() => {
-  const today = new DateObject({
-    calendar: persian,
-  }).format("YYYY-MM-DD");
-
-  // شروع ثبت‌نام
-  if (registrationStartDate) {
-    if (registrationStartDate < today) {
-      setError("registrationStartDate", {
-        type: "manual",
-        message:
-          "تاریخ شروع ثبت‌نام نمی‌تواند قبل از امروز باشد",
-      });
-    } else {
-      clearErrors("registrationStartDate");
-    }
-  }
-
-  // شروع جشنواره
-  if (
-    registrationEndDate &&
-    festivalStartDate
-  ) {
-    if (
-      festivalStartDate < registrationEndDate
-    ) {
-      setError("festivalStartDate", {
-        type: "manual",
-        message:
-          "تاریخ شروع جشنواره باید بعد یا همان روز پایان ثبت‌نام باشد",
-      });
-    } else {
-      clearErrors("festivalStartDate");
-    }
-  }
-
-  // پایان جشنواره
-  if (
-    festivalStartDate &&
-    festivalEndDate &&
-    festivalStartTime &&
-    festivalEndTime
-  ) {
-    const start =
-      `${festivalStartDate} ${festivalStartTime}`;
-
-    const end =
-      `${festivalEndDate} ${festivalEndTime}`;
-
-    if (end < start) {
-      setError("festivalEndDate", {
-        type: "manual",
-        message:
-          "پایان جشنواره باید بعد از شروع جشنواره باشد",
-      });
-    } else {
-      clearErrors("festivalEndDate");
-    }
-  }
-}, [
-  registrationStartDate,
-  registrationEndDate,
-  festivalStartDate,
-  festivalEndDate,
-  festivalStartTime,
-  festivalEndTime,
-]);
-
-
   return (
     <div className="rounded-2xl border bg-white p-6">
       <div className="mb-6 flex items-center gap-2 border-b pb-4">
         <Calendar size={18} className="text-primary" />
-
-        <h2 className="font-bold">
-          زمان‌بندی جشنواره
-        </h2>
+        <h2 className="font-bold">زمان‌بندی جشنواره</h2>
       </div>
 
       <div className="space-y-8">
         {/* registration */}
-        <div className="space-y-4 border">
-          <h3 className="font-semibold">
-            ثبت نام
-          </h3>
+        <div className="space-y-4">
+          <h3 className="font-semibold">ثبت نام</h3>
 
           <div className="grid gap-4 md:grid-cols-4">
             <DateField
@@ -526,11 +370,9 @@ useEffect(() => {
 
         {/* festival */}
         <div className="space-y-4">
-          <h3 className="font-semibold">
-            برگزاری جشنواره
-          </h3>
+          <h3 className="font-semibold">برگزاری جشنواره</h3>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-4">
             <DateField
               name="festivalStartDate"
               label="تاریخ شروع جشنواره"
@@ -560,3 +402,4 @@ useEffect(() => {
     </div>
   );
 }
+

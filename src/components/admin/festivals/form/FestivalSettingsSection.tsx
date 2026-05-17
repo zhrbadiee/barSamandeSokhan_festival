@@ -217,8 +217,6 @@
 //   );
 // }
 
-
-
 "use client";
 
 import { useEffect } from "react";
@@ -236,29 +234,24 @@ export default function FestivalSettingsCard() {
   } = useFormContext();
 
   const status = watch("status");
-
   const requiresResume = watch("requiresResume");
   const requiresInterview = watch("requiresInterview");
   const requiresSubmission = watch("requiresSubmission");
-
   const allowInstallments = watch("allowInstallments");
   const maxInstallments = watch("maxInstallments");
-
   const categories = watch("categories") || [];
   const submissionTypes = watch("submissionTypes") || [];
 
   /* -------------------- category guards -------------------- */
 
-  const categoryRequiresResume = categories.some(
-    (c: any) => c.requiresResume
-  );
+  const categoryRequiresResume = categories.some((c: any) => c.requiresResume);
 
   const categoryRequiresInterview = categories.some(
-    (c: any) => c.requiresInterview
+    (c: any) => c.requiresInterview,
   );
 
   const categoryRequiresSubmission = categories.some(
-    (c: any) => c.requiresSubmission
+    (c: any) => c.requiresSubmission,
   );
 
   /* ---------------- auto sync when categories change ---------------- */
@@ -328,10 +321,8 @@ export default function FestivalSettingsCard() {
             }
             className="w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-primary"
           >
-            <option value="draft">پیش نویس</option>
-            <option value="open">ثبت نام فعال</option>
-            <option value="running">در حال برگزاری</option>
-            <option value="closed">پایان یافته</option>
+            <option value="DRAFT">پیش نویس</option>
+            <option value="ACTIVE">فعال</option>
           </select>
         </div>
 
@@ -377,7 +368,7 @@ export default function FestivalSettingsCard() {
           </p>
         )}
 
-        {/* ارسال آثار
+        {/* ارسال آثار */}
         <div className="rounded-xl border p-3">
           <div className="flex items-center justify-between">
             <span className="text-sm">نیاز به ارسال آثار</span>
@@ -400,28 +391,36 @@ export default function FestivalSettingsCard() {
                 نوع ارسال اثر را انتخاب کنید:
               </p>
 
-              <div className="flex flex-col gap-2">
-                {["image", "video", "pdf", "audio", "zip"].map((type) => (
-                  <label
-                    key={type}
-                    className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm"
-                  >
-                    <span>
-                      {type === "image" && "عکس"}
-                      {type === "video" && "ویدیو"}
-                      {type === "pdf" && "PDF"}
-                      {type === "audio" && "صوت"}
-                      {type === "zip" && "فایل ZIP"}
-                    </span>
+              <div className="flex flex-wrap gap-2">
+                {["image", "video", "pdf", "audio", "zip"].map((type) => {
+                  const active = submissionTypes.includes(type);
 
-                    <input
-                      type="checkbox"
-                      checked={submissionTypes.includes(type)}
-                      onChange={() => toggleSubmissionType(type)}
-                      className="h-4 w-4 cursor-pointer"
-                    />
-                  </label>
-                ))}
+                  const label =
+                    type === "image"
+                      ? "عکس"
+                      : type === "video"
+                        ? "ویدیو"
+                        : type === "pdf"
+                          ? "PDF"
+                          : type === "audio"
+                            ? "صوت"
+                            : "فایل ZIP";
+
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => toggleSubmissionType(type)}
+                      className={`px-3 py-1 rounded-lg text-xs border transition ${
+                        active
+                          ? "bg-primary text-white border-primary"
+                          : "bg-white border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
 
               {errors.submissionTypes && (
@@ -437,77 +436,7 @@ export default function FestivalSettingsCard() {
               {String(errors.requiresSubmission.message)}
             </p>
           )}
-        </div> */}
-        {/* ارسال آثار */}
-<div className="rounded-xl border p-3">
-  <div className="flex items-center justify-between">
-    <span className="text-sm">نیاز به ارسال آثار</span>
-
-    <Toggle
-      enabled={requiresSubmission}
-      disabled={categoryRequiresSubmission}
-      onChange={(value) =>
-        setValue("requiresSubmission", value, {
-          shouldDirty: true,
-          shouldValidate: true,
-        })
-      }
-    />
-  </div>
-
-  {requiresSubmission && (
-    <div className="mt-4 space-y-3">
-      <p className="text-xs text-gray-500">
-        نوع ارسال اثر را انتخاب کنید:
-      </p>
-
-      <div className="flex flex-wrap gap-2">
-        {["image", "video", "pdf", "audio", "zip"].map((type) => {
-          const active = submissionTypes.includes(type)
-
-          const label =
-            type === "image"
-              ? "عکس"
-              : type === "video"
-              ? "ویدیو"
-              : type === "pdf"
-              ? "PDF"
-              : type === "audio"
-              ? "صوت"
-              : "فایل ZIP"
-
-          return (
-            <button
-              key={type}
-              type="button"
-              onClick={() => toggleSubmissionType(type)}
-              className={`px-3 py-1 rounded-lg text-xs border transition ${
-                active
-                  ? "bg-primary text-white border-primary"
-                  : "bg-white border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
-
-      {errors.submissionTypes && (
-        <p className="text-xs text-red-500">
-          {String(errors.submissionTypes.message)}
-        </p>
-      )}
-    </div>
-  )}
-
-  {errors.requiresSubmission && (
-    <p className="text-xs text-red-500 mt-2">
-      {String(errors.requiresSubmission.message)}
-    </p>
-  )}
-</div>
-
+        </div>
 
         {/* پرداخت اقساطی */}
         <div className="rounded-xl border bg-gray-50 p-4">
@@ -565,6 +494,3 @@ export default function FestivalSettingsCard() {
     </div>
   );
 }
-
-
-
